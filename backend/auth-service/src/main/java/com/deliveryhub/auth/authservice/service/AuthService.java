@@ -73,6 +73,29 @@ public class AuthService {
         );
     }
 
+    public AuthResponse refresh (String oldRefreshToken) {
+        boolean isValid = jwtService.isTokenValid(oldRefreshToken);
+        if (!isValid) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Refresh token invalid");
+        }
+
+        User user = userRepository.findByEmail(jwtService.extractEmail(oldRefreshToken))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token"));
+
+        return buildResponse(user, refreshTokenService.create(user));
+    }
+
+    public Boolean logout(String token){
+        boolean isValid = jwtService.isTokenValid(token);
+        if (!isValid) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Token invalid");
+        }else{
+            userRepository.deleteById(jwtService.extractUserId(token));
+            return true;
+        }
+
+    }
+
     private AuthResponse.UserResponse toResponse(User u, RefreshTokenService r) {
         r.create(u);
         return new AuthResponse.UserResponse(u.getId(), u.getEmail(), u.getFullName(), u.getRole().getName());

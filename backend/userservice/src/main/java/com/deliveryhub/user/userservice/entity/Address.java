@@ -1,15 +1,18 @@
 package com.deliveryhub.user.userservice.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
 @Table(name="addresses")
 @Getter
 @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Address {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -24,8 +27,8 @@ public class Address {
     @Column(nullable = false, length = 100)
     private String city;
 
-    @Column(length = 20)
-    private String postal_code;
+    @Column(name = "postal_code", length = 20)
+    private String postalCode;
 
     @Column(nullable = false)
     private float latitude;
@@ -33,11 +36,19 @@ public class Address {
     @Column(nullable = false)
     private float longitude;
 
-    private Boolean is_default;
+    @Column(name = "is_default")
+    private Boolean isDefault;
 
-    @Column(nullable = false)
-    private long user_id;
+    @Column(name="user_id", nullable = false)
+    private long userId;
 
-    private Date created_at;
-    private Date updated_at;
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    void onCreate() { this.createdAt = LocalDateTime.now(); }
+
 }

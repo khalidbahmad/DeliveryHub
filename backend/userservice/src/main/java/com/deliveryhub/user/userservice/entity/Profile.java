@@ -1,32 +1,45 @@
 package com.deliveryhub.user.userservice.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
-@Table(name="profiles")
-@Getter
-@Setter
+@Table(name = "profiles")
+@Getter @Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Profile {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private Long id;
+
+    @Column(name = "user_id", nullable = false, unique = true)
+    private Long userId;
 
     @Column(length = 20)
     private String phone;
 
-    @Column(length = 500)
-    private String avatar_url;
+    @Column(name = "avatar_url", length = 500)
+    private String avatarUrl;
 
-    private Date birth_date;
+    @Column(name = "birth_date")
+    private LocalDate birthDate;
 
-    @Column(nullable = false, unique = true)
-    private long user_id;
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
 
-    private Date created_at;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-    private Date updated_at;
+    @PrePersist
+    void onCreate() { this.createdAt = LocalDateTime.now(); }
+
+    @PreUpdate
+    void onUpdate() { this.updatedAt = LocalDateTime.now(); }
 }

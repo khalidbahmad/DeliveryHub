@@ -1,15 +1,18 @@
 package com.deliveryhub.user.userservice.entity;
 
 import jakarta.persistence.*;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDateTime;
 import java.util.Date;
 
 @Entity
 @Table(name="adPreferences")
 @Getter
 @Setter
+@Builder
 public class AdPreference {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -23,5 +26,9 @@ public class AdPreference {
     @Column(nullable = false, length = 500)
     private String accepted_categories;
 
-    private Date updated_at;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+
+    @PrePersist @PreUpdate
+    void touch() { this.updatedAt = LocalDateTime.now(); }
 }

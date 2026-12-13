@@ -7,16 +7,16 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface AddressRepository extends JpaRepository<Address,Long> {
+        Optional<Address> findByIdAndUserId(Long id, Long userId);
 
-    List<Address> findByUserIdOrderByDefaultAddressDescCreatedAtDesc(Long userId);
+        long countByUserId(Long userId);
 
-    long countByUserId(Long userId);
+        @Modifying(clearAutomatically = true)
+        @Query("UPDATE Address a SET a.isDefault = false WHERE a.userId = :userId AND a.isDefault = true")
+        void clearDefault(@Param("userId") Long userId);
 
-    @Modifying(clearAutomatically = true)
-    @Query("UPDATE Address a SET a.defaultAddress = false " +
-            "WHERE a.userId = :userId AND a.defaultAddress = true")
-    void clearDefault(@Param("userId") Long userId);
 
 }

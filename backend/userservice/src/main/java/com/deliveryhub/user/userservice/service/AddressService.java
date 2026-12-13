@@ -2,6 +2,7 @@ package com.deliveryhub.user.userservice.service;
 
 import com.deliveryhub.user.userservice.dto.request.AddAddressRequest;
 import com.deliveryhub.user.userservice.dto.request.CreateProfileRequest;
+import com.deliveryhub.user.userservice.dto.request.UpdateAddressRequest;
 import com.deliveryhub.user.userservice.dto.responce.AddressResponse;
 import com.deliveryhub.user.userservice.entity.Address;
 import com.deliveryhub.user.userservice.repository.AddressRepository;
@@ -19,7 +20,7 @@ public class AddressService {
     private final AddressRepository addressRepository;
 
     @Transactional
-    public AddressResponse add(Long userId, AddAddressRequest dto) {
+    public AddressResponse create(Long userId, AddAddressRequest dto) {
         if (userId == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vous devez être authentifié.");
         }
@@ -36,6 +37,35 @@ public class AddressService {
                 .build());
 
         return toResponse(saved);
+    }
+
+    @Transactional
+    public AddressResponse update(Long userId, Long addressId, UpdateAddressRequest dto) {
+        if (userId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vous devez être authentifié.");
+        }
+
+        boolean wantsDefault = Boolean.TRUE.equals(dto.getIsDefault());
+
+        // Before loading the address (clearAutomatically empties Hibernate's memory)
+        if (wantsDefault) {
+            addressRepository.clearDefault(userId);
+        }
+
+        Address address = addressRepository.findByIdAndUserId(addressId, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Adresse introuvable."));
+
+        // A null value keeps the old value
+        if (dto.getLabel() != null)      address.setLabel(dto.getLabel());
+        if (dto.getStreet() != null)     address.setStreet(dto.getStreet());
+        if (dto.getCity() != null)       address.setCity(dto.getCity());
+        if (dto.getPostalCode() != null) address.setPostalCode(dto.getPostalCode());
+        if (dto.getLatitude() != null)   address.setLatitude(dto.getLatitude());
+        if (dto.getLongitude() != null)  address.setLongitude(dto.getLongitude());
+        if (wantsDefault)                address.setIsDefault(true);
+
+        return toResponse(address);
     }
 
     private AddressResponse toResponse(Address a) {

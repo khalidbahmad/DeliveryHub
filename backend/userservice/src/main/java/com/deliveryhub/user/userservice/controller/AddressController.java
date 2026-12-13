@@ -8,10 +8,7 @@ import com.deliveryhub.user.userservice.service.AddressService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("address")
@@ -21,11 +18,13 @@ public class AddressController {
 
     @GetMapping("/add")
     public ResponseEntity<AddressResponse> addAddress(@RequestBody AddAddressRequest dto) {
-        return ResponseEntity.status(HttpStatus.OK).body(addressService.add(dto.getUserId(), dto));
+        return ResponseEntity.status(HttpStatus.OK).body(addressService.create(dto.getUserId(), dto));
     }
 
-    @GetMapping("/update")
-    public ResponseEntity<AddressResponse> updateAddress(@RequestBody UpdateAddressRequest dto) {
-
+    @PutMapping("/{id}")
+    public ResponseEntity<AddressResponse> update(@RequestHeader("X-User-Id") Long userId,
+                                                  @PathVariable Long id,
+                                                  @RequestBody UpdateAddressRequest dto) {
+        return ResponseEntity.ok(addressService.update(userId, id, dto));
     }
 }

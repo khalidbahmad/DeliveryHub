@@ -1,6 +1,8 @@
 package com.deliveryhub.user.userservice.controller;
 
 import com.deliveryhub.user.userservice.dto.request.AddAddressRequest;
+import com.deliveryhub.user.userservice.dto.request.CreateProfileRequest;
+import com.deliveryhub.user.userservice.dto.request.UpdateAddressRequest;
 import com.deliveryhub.user.userservice.dto.responce.AddressResponse;
 import com.deliveryhub.user.userservice.service.AddressService;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +21,11 @@ public class AddressController {
 
     @GetMapping("/add")
     public ResponseEntity<AddressResponse> addAddress(@RequestBody AddAddressRequest dto) {
-        return ResponseEntity.status(HttpStatus.OK).body(addressService.add(dto));
+        return ResponseEntity.status(HttpStatus.OK).body(addressService.add(dto.getUserId(), dto));
+    }
+
+    @GetMapping("/update")
+    public ResponseEntity<AddressResponse> updateAddress(@RequestBody UpdateAddressRequest dto) {
 
     }
 }

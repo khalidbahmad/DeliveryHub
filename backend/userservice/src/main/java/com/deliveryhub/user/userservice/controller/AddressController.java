@@ -27,4 +27,11 @@ public class AddressController {
                                                   @RequestBody UpdateAddressRequest dto) {
         return ResponseEntity.ok(addressService.update(userId, id, dto));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@RequestHeader("X-User-Id") Long userId,
+                                       @PathVariable Long id) {
+        addressService.delete(userId, id);
+        return ResponseEntity.noContent().build();
+    }
 }

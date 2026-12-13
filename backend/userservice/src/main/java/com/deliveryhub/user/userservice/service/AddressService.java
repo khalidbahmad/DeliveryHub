@@ -68,6 +68,27 @@ public class AddressService {
         return toResponse(address);
     }
 
+    @Transactional
+    public void delete(Long userId, Long addressId) {
+        if (userId == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Vous devez être authentifié.");
+        }
+
+        Address address = addressRepository.findByIdAndUserId(addressId, userId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Adresse introuvable."));
+
+        boolean wasDefault = Boolean.TRUE.equals(address.getIsDefault());
+
+        addressRepository.delete(address);
+
+        // If the default address is gone, the most recent remaining one takes over
+        if (wasDefault) {
+            addressRepository.findFirstByUserIdAndIdNotOrderByCreatedAtDesc(userId, addressId)
+                    .ifPresent(next -> next.setIsDefault(true));
+        }
+    }
+
     private AddressResponse toResponse(Address a) {
         return new AddressResponse(
                 a.getId(),

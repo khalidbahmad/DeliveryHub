@@ -21,7 +21,7 @@ CREATE TABLE addresses (
                         user_id       NUMBER NOT NULL,
                         created_at    TIMESTAMP DEFAULT SYSTIMESTAMP NOT NULL,
                         updated_at    TIMESTAMP,
-                        CONSTRAINT fk_user_profile FOREIGN KEY (user_id) REFERENCES users(id)
+                        CONSTRAINT fk_user_addresses FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
 CREATE INDEX idx_address_user ON addresses(user_id);
